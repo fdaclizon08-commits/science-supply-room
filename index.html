@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Science Supply Room</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+/* CHANGE THESE TO YOUR SCHOOL COLORS */
+:root{--brand:#0b2e5c;--acc:#f2b705;--bg:#fff;--tx:#111;--mu:#666;--bd:#e3e3e0;--soft:#f3f3f0;--wa:#c0261c;--ok:#1b7a4b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+input{width:100%;padding:11px 12px;border:2px solid var(--bd);border-radius:8px;background:#fff;color:var(--tx)}
+.bar{background:var(--brand);color:#fff;text-align:center;font-size:13px;padding:7px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:#fff;z-index:5;flex-wrap:wrap}
+.logo{font-weight:900;font-size:22px;letter-spacing:.04em;text-transform:uppercase}
+.logo b{color:var(--brand)}
+nav,.r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--brand);color:#fff;border:2px solid var(--brand);padding:11px 20px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:0}
+.btn.a{background:var(--acc);border-color:var(--acc);color:#111}
+.btn.g{background:#fff;color:var(--tx);border-color:var(--tx)}
+.btn.s{padding:6px 12px;font-size:13px}
+.btn.d{background:#fff;color:var(--wa);border-color:var(--wa)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.hero{background:linear-gradient(120deg,var(--brand),#16539b);color:#fff;padding:64px 24px;text-align:center}
+.hero h1{margin:0 0 8px;font-size:clamp(34px,8vw,68px);line-height:1;text-transform:uppercase;font-weight:900;letter-spacing:.02em}
+.hero p{margin:0 0 22px;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 20px 80px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.chip{border:2px solid var(--bd);background:#fff;padding:6px 14px;border-radius:30px;font-weight:700}
+.chip.on{background:var(--tx);color:#fff;border-color:var(--tx)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px}
+.card .img{aspect-ratio:1;background:var(--soft);display:grid;place-items:center;font-size:84px;position:relative}
+.card .so{position:absolute;top:10px;left:10px;background:var(--tx);color:#fff;font-size:12px;font-weight:800;padding:3px 9px;text-transform:uppercase}
+.card h3{margin:10px 0 2px;font-size:15px;text-transform:uppercase;letter-spacing:.03em}
+.card .st{font-size:14px;color:var(--ok);font-weight:700;margin-bottom:8px}.card .st.lo{color:var(--wa)}
+.card .btn{width:100%}
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;justify-content:flex-end}
+.dp{background:#fff;width:min(420px,100%);height:100%;padding:22px;overflow:auto}
+.dp h2{margin:0 0 10px;text-transform:uppercase}
+.ln{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--bd)}
+.q{display:flex;gap:8px;align-items:center}.q button{width:28px;height:28px;border:2px solid var(--bd);background:#fff}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:30}
+.mb{background:#fff;padding:24px;max-width:460px;width:100%;max-height:90vh;overflow:auto}
+.rc{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:var(--soft);border:2px dashed var(--mu);padding:14px;white-space:pre-wrap;margin:12px 0}
+.err{color:var(--wa);font-weight:700;min-height:24px;margin:8px 0}
+.mu{color:var(--mu)}.c{text-align:center}
+/* roulette */
+.roul{position:relative;margin:26px 0}
+.roul:before{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:170px;margin-left:-85px;border:3px solid var(--acc);pointer-events:none;z-index:2}
+.track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px calc(50% - 75px);scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.tc{flex:0 0 150px;scroll-snap-align:center;border:2px solid var(--bd);padding:16px 8px;text-align:center;opacity:.4;transform:scale(.88);transition:.15s;cursor:pointer;background:#fff}
+.tc.on{opacity:1;transform:none}
+.av{width:56px;height:56px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;margin:0 auto 8px}
+.box{max-width:380px;margin:30px auto}
+.box input{text-align:center;font-size:26px;letter-spacing:.3em;font-weight:800}
+.box input.p{font-size:16px;letter-spacing:0;font-weight:400;text-align:left;margin-bottom:8px}
+table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:16px}
+.pill{font-size:12px;font-weight:800;padding:2px 10px;border:2px solid var(--bd);border-radius:20px}
+.pill.o{color:var(--wa);border-color:var(--wa)}.pill.r{color:var(--ok);border-color:var(--ok)}
+.sc{overflow-x:auto}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===== YOUR SUPABASE DETAILS (publishable key is safe to keep here) ===== */
+const URL_='https://epytazklxxixnlruysrb.supabase.co';
+const KEY='sb_publishable_A2URNNO5BXPoll9Ll8CZgw_emROZ5pj';
+const SHOP='Science Supply Room';
+const sb=supabase.createClient(URL_,KEY);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>d.toISOString().slice(0,10);
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const ini=n=>n.replace(/^(Mr|Mrs|Ms|Dr)\.?\s*/i,'').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+let S={v:'load',T:[],sel:0,me:null,items:[],cart:{},cat:'All',cartOpen:false,tab:'inv',B:[],rc:null,err:'',busy:false,masked:''};
+const go=(v,x={})=>{Object.assign(S,{v,err:''},x);render()};
+const fail=(e,msg)=>{S.err=(e&&e.message)||msg||'Something went wrong';S.busy=false;render()};
+
+async function fn(body){
+ try{const r=await fetch(URL_+'/functions/v1/super-handler',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(body)});return await r.json()}
+ catch(e){return {error:'Could not reach the server. Check your internet.'}}
+}
+async function notify(id){try{const {data:{session}}=await sb.auth.getSession();await fetch(URL_+'/functions/v1/smart-processor',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+session.access_token},body:JSON.stringify({borrow_id:id})})}catch(e){}}
+async function loadT(){const {data}=await sb.from('teacher_names').select('*');S.T=data||[]}
+async function loadItems(){const {data,error}=await sb.from('items').select('*').order('name');if(error)return fail(error);S.items=data||[]}
+async function loadB(){const {data,error}=await sb.from('borrows').select('*,teachers(name),borrow_lines(qty,items(name))').order('id',{ascending:false});if(error)return fail(error);S.B=data||[]}
+async function init(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(session)return enter();
+ await loadT();go('pick');
+}
+async function enter(){
+ const {data:{user}}=await sb.auth.getUser();
+ if(!user){await loadT();return go('pick')}
+ const {data,error}=await sb.from('teachers').select('*').ilike('email',user.email).limit(1);
+ if(error||!data||!data[0]){const why=error?('Database said: '+error.message):('No teacher row matches "'+user.email+'".');await sb.auth.signOut();await loadT();return go('pick',{err:why})}
+ S.me=data[0];await loadItems();go('shop',{cart:{},cat:'All'});
+}
+async function out(){await sb.auth.signOut();S.me=null;await loadT();go('pick')}
+
+function render(){
+ const a=$('#app');
+ a.innerHTML=({load:()=>'<p class="c mu" style="padding:60px">Loading…</p>',pick,code:codeV,alogin,shop,admin,loans})[S.v]();
+ if(S.v==='pick')initRoul();
+}
+/* ---------- sign in ---------- */
+function pick(){
+ if(!S.T.length)return `<div class="box c"><h2>${SHOP}</h2><p class="mu">No teachers found yet. Check that the database setup ran and that teachers were added.</p><div class="err">${esc(S.err)}</div><a href="#" onclick="go('alogin');return false">Admin sign in</a></div>`;
+ return `<div class="bar">Approved teachers only</div><div class="c" style="padding:36px 16px 0"><div class="logo"><b>${SHOP}</b></div><h1 style="margin:18px 0 4px">Who’s borrowing today?</h1><p class="mu">Scroll to your name, then verify it’s you.</p></div>
+<div class="roul"><div class="track" id="track">${S.T.map((t,i)=>`<div class="tc ${i===S.sel?'on':''}" onclick="selT(${i})"><div class="av">${esc(ini(t.name))}</div><b>${esc(t.name)}</b></div>`).join('')}</div></div>
+<div class="c"><div class="err">${esc(S.err)}</div><button class="btn g s" onclick="selT(S.sel-1)" aria-label="Previous">◀</button> <button class="btn g s" onclick="selT(S.sel+1)" aria-label="Next">▶</button><br><br>
+<button class="btn a" ${S.busy?'disabled':''} onclick="verify()">${S.busy?'Sending…':'Verify'}</button>
+<p style="margin-top:28px;font-size:14px"><a href="#" onclick="go('alogin');return false" style="color:var(--mu)">Admin sign in</a></p></div>`}
+function initRoul(){const tr=$('#track');if(!tr)return;const c=tr.children[S.sel];if(c)tr.scrollLeft=c.offsetLeft-tr.offsetWidth/2+c.offsetWidth/2;
+ let tm;tr.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{const mid=tr.scrollLeft+tr.offsetWidth/2;let b=0,bd=1e9;[...tr.children].forEach((el,i)=>{const d=Math.abs(el.offsetLeft+el.offsetWidth/2-mid);if(d<bd){bd=d;b=i}});S.sel=b;[...tr.children].forEach((el,i)=>el.classList.toggle('on',i===b))},60)})}
+function selT(i){i=Math.max(0,Math.min(S.T.length-1,i));S.sel=i;const tr=$('#track');[...tr.children].forEach((el,k)=>el.classList.toggle('on',k===i));const c=tr.children[i];tr.scrollTo({left:c.offsetLeft-tr.offsetWidth/2+c.offsetWidth/2,behavior:'smooth'})}
+async function verify(){S.busy=true;S.err='';render();const r=await fn({action:'request',teacher_id:S.T[S.sel].id});S.busy=false;if(r.error)return fail({message:r.error});go('code',{masked:r.masked_email})}
+function codeV(){const t=S.T[S.sel];return `<div class="box c"><div class="av">${esc(ini(t.name))}</div><h2>Check your email, ${esc(t.name)}</h2><p class="mu">We sent a code to ${esc(S.masked)}. Check spam if it doesn’t show up.</p>
+<input id="cd" inputmode="numeric" maxlength="8" placeholder="••••••" aria-label="Verification code"><div class="err">${esc(S.err)}</div>
+<button class="btn a" ${S.busy?'disabled':''} onclick="chk()">${S.busy?'Checking…':'Enter shop'}</button> <button class="btn g" onclick="go('pick')">Not me</button></div>`}
+async function chk(){const token=$('#cd').value.trim();if(!token)return;S.busy=true;render();const r=await fn({action:'verify',teacher_id:S.T[S.sel].id,code:token});if(r.error)return fail({message:r.error});
+ const {error}=await sb.auth.setSession({access_token:r.access_token,refresh_token:r.refresh_token});S.busy=false;if(error)return fail(error);enter()}
+function alogin(){return `<div class="box c"><div class="logo"><b>Admin</b></div><h2>Admin sign in</h2><input class="p" id="ae" type="email" placeholder="Admin email" aria-label="Email"><input class="p" id="ap" type="password" placeholder="Password" aria-label="Password"><div class="err">${esc(S.err)}</div><button class="btn a" onclick="alog()">Sign in</button> <button class="btn g" onclick="go('pick')">Back</button></div>`}
+async function alog(){const {error}=await sb.auth.signInWithPassword({email:$('#ae').value.trim(),password:$('#ap').value});if(error)return fail({message:'Wrong email or password.'});enter()}
+/* ---------- shop ---------- */
+const cartN=()=>Object.values(S.cart).reduce((a,b)=>a+b,0);
+function head(){return `<div class="bar">Return borrowed items by the due date</div><header><div class="logo"><b>${SHOP}</b></div><div class="r"><span class="mu">${esc(S.me.name)}</span><button class="btn g s" onclick="openLoans()">My loans</button>${S.me.is_admin?`<button class="btn g s" onclick="openAdmin()">Admin</button>`:''}${S.v!=='shop'?`<button class="btn g s" onclick="go('shop')">Shop</button>`:`<button class="btn s" onclick="S.cartOpen=true;render()">Cart (${cartN()})</button>`}<button class="btn g s" onclick="out()">Sign out</button></div></header>`}
+function shop(){
+ const act=S.items.filter(i=>i.active),cats=['All',...new Set(act.map(i=>i.category))],list=act.filter(i=>S.cat==='All'||i.category===S.cat);
+ return head()+`<div class="hero"><h1>Borrow supplies</h1><p>Pick what you need, choose a return date, done.</p><button class="btn a" onclick="document.getElementById('g').scrollIntoView({behavior:'smooth'})">Shop now</button></div>
+<div class="wrap"><div class="err">${esc(S.err)}</div><div class="chips">${cats.map(c=>`<button class="chip ${c===S.cat?'on':''}" onclick="S.cat='${esc(c)}';render()">${esc(c)}</button>`).join('')}</div>
+<div class="grid" id="g">${list.map(i=>{const left=i.stock-(S.cart[i.id]||0);return `<div class="card"><div class="img">${esc(i.emoji)}${i.stock<1?'<span class="so">Out of stock</span>':''}</div><h3>${esc(i.name)}</h3><div class="st ${i.stock<4?'lo':''}">${i.stock} in stock${S.cart[i.id]?' · '+S.cart[i.id]+' in cart':''}</div><button class="btn s" ${left<1?'disabled':''} onclick="addC('${i.id}',1)">Add to cart</button></div>`}).join('')||'<p class="mu">No items here yet.</p>'}</div></div>`+(S.cartOpen?cartM():'')+(S.rc?rcM():'')}
+function addC(id,d){const it=S.items.find(x=>x.id===id),n=(S.cart[id]||0)+d;if(n<=0)delete S.cart[id];else if(n<=it.stock)S.cart[id]=n;render()}
+function cartM(){const ids=Object.keys(S.cart);return `<div class="drawer" onclick="if(event.target===this){S.cartOpen=false;render()}"><div class="dp"><h2>Your cart</h2>${ids.length?ids.map(k=>{const it=S.items.find(x=>x.id===k);return `<div class="ln"><span>${esc(it.emoji)} ${esc(it.name)}</span><span class="q"><button onclick="addC('${k}',-1)" aria-label="Less">−</button>${S.cart[k]}<button onclick="addC('${k}',1)" aria-label="More">+</button></span></div>`}).join('')+`<p><b>Return by</b></p><input type="date" id="due" min="${plus(1)}" value="${plus(7)}"><div class="err" id="ce">${esc(S.err)}</div><button class="btn a" ${S.busy?'disabled':''} onclick="co('borrow')" style="width:100%;margin-bottom:8px">Borrow</button><button class="btn g" onclick="co('purchase')" style="width:100%;margin-bottom:8px">Purchase out</button><p class="mu" style="font-size:13px">Borrow needs a return date. Purchase out removes the items for good.</p>`:'<p class="mu">Your cart is empty.</p>'}<button class="btn g s" onclick="S.cartOpen=false;render()">Keep browsing</button></div></div>`}
+async function co(kind){let due=null;if(kind==='borrow'){due=$('#due').value;if(!due||due<=iso(new Date())){S.err='Pick a return date after today.';return render()}}
+ S.busy=true;S.err='';const lines=Object.entries(S.cart).map(([item_id,qty])=>({item_id,qty}));
+ const {data,error}=await sb.rpc('borrow_cart',{p_kind:kind,p_due:due,p_items:lines});S.busy=false;
+ if(error){await loadItems();return fail(error)}
+ notify(data);S.rc={id:data,kind,due,date:iso(new Date()),lines:lines.map(l=>l.qty+' × '+S.items.find(x=>x.id===l.item_id).name)};S.cart={};S.cartOpen=false;await loadItems();render()}
+function rcM(){const r=S.rc;return `<div class="modal"><div class="mb"><h2>${r.kind==='borrow'?'Borrow confirmed':'Purchase confirmed'}</h2><div class="rc">RECEIPT #${r.id}\nTeacher: ${esc(S.me.name)}\nType: ${r.kind}\nDate: ${r.date}\n${r.due?'Return by: '+r.due+'\n':''}\n${r.lines.map(esc).join('\n')}</div><button class="btn a" onclick="S.rc=null;render()">Done</button></div></div>`}
+/* ---------- my loans ---------- */
+async function openLoans(){await loadB();go('loans')}
+function loans(){const mine=S.B.filter(r=>r.teacher_id===S.me.id),od=r=>!r.returned&&r.due_on&&r.due_on<iso(new Date());
+ return head()+`<div class="wrap"><h2 style="text-transform:uppercase">My loans</h2><div class="err">${esc(S.err)}</div><div class="sc"><table>${mine.map(r=>`<tr><td>${r.borrow_lines.map(l=>l.qty+' × '+esc(l.items&&l.items.name)).join(', ')}<br><span class="mu">${r.kind==='borrow'?'Borrowed':'Purchased'} ${r.borrowed_on}${r.due_on?' · return by '+r.due_on:''}</span></td><td>${r.kind!=='borrow'?'<span class="pill">Purchased</span>':r.returned?'<span class="pill r">Returned</span>':`<span class="pill ${od(r)?'o':''}">${od(r)?'Overdue':'Out'}</span>`}</td></tr>`).join('')||'<tr><td class="mu">You haven’t borrowed anything yet.</td></tr>'}</table></div></div>`}
+/* ---------- admin ---------- */
+async function openAdmin(){await loadItems();await loadB();const {data}=await sb.from('teachers').select('*').order('name');S.TA=data||[];go('admin')}
+function admin(){const od=r=>!r.returned&&r.due_on&&r.due_on<iso(new Date());
+ return head()+`<div class="wrap"><div class="tabs">${[['inv','Inventory'],['tea','Teachers'],['rec','Borrow records ('+S.B.filter(od).length+' overdue)']].map(([k,l])=>`<button class="btn s ${S.tab===k?'':'g'}" onclick="S.tab='${k}';render()">${l}</button>`).join('')}</div><div class="err">${esc(S.err)}</div>`+
+ (S.tab==='inv'?`<div class="add"><input id="ni" placeholder="Item name"><input id="ne" placeholder="Emoji" maxlength="4"><input id="nc" placeholder="Category"><input id="nq" type="number" min="0" placeholder="Qty"><button class="btn a s" onclick="addI()">Add item</button></div><div class="sc"><table>${S.items.filter(i=>i.active).map(i=>`<tr><td>${esc(i.emoji)} <b>${esc(i.name)}</b><br><span class="mu">${esc(i.category)}</span></td><td>${i.stock} in stock</td><td><button class="btn g s" onclick="stk('${i.id}',5)">+5</button> <button class="btn g s" onclick="stk('${i.id}',1)">+1</button> <button class="btn d s" onclick="delI('${i.id}')">Remove</button></td></tr>`).join('')}</table></div>`
+ :S.tab==='tea'?`<div class="add"><input id="tn" placeholder="Teacher name"><input id="te" type="email" placeholder="Email"><button class="btn a s" onclick="addT()">Add teacher</button></div><div class="sc"><table>${S.TA.map(t=>`<tr style="${t.active?'':'opacity:.5'}"><td><b>${esc(t.name)}</b>${t.is_admin?' <span class="pill">Admin</span>':''}${t.active?'':' <span class="pill o">Removed</span>'}<br><span class="mu">${esc(t.email)}</span></td><td>${t.id===S.me.id?'':t.active?`<button class="btn d s" onclick="setT('${t.id}',false)">Remove</button>`:`<button class="btn g s" onclick="setT('${t.id}',true)">Restore</button>`}</td></tr>`).join('')}</table></div>`
+ :`<div class="sc"><table>${S.B.map(r=>`<tr><td><b>${esc(r.teachers&&r.teachers.name)}</b><br>${r.borrow_lines.map(l=>l.qty+' × '+esc(l.items&&l.items.name)).join(', ')}<br><span class="mu">${r.kind==='borrow'?'Borrowed':'Purchased'} ${r.borrowed_on}${r.due_on?' · due '+r.due_on:''}</span></td><td>${r.kind!=='borrow'?'<span class="pill">Purchased</span>':r.returned?'<span class="pill r">Returned</span>':`<span class="pill ${od(r)?'o':''}">${od(r)?'Overdue':'Out'}</span> <button class="btn a s" onclick="retn(${r.id})">Mark returned</button>`}</td></tr>`).join('')||'<tr><td class="mu">No records yet.</td></tr>'}</table></div>`)+`</div>`}
+async function run(p){const {error}=await p;if(error)return fail(error);await openAdmin()}
+function stk(id,n){const it=S.items.find(x=>x.id===id);run(sb.from('items').update({stock:it.stock+n}).eq('id',id))}
+function delI(id){if(confirm('Remove this item from the shop?'))run(sb.from('items').update({active:false}).eq('id',id))}
+function addI(){const name=$('#ni').value.trim(),q=parseInt($('#nq').value);if(!name||isNaN(q))return;run(sb.from('items').insert({name,emoji:$('#ne').value.trim()||'📦',category:$('#nc').value.trim()||'General',stock:q}))}
+function addT(){const name=$('#tn').value.trim(),email=$('#te').value.trim().toLowerCase();if(!name||!email)return;run(sb.from('teachers').insert({name,email}))}
+function setT(id,on){if(on||confirm('Remove this teacher? They lose access, but their borrow history is kept.'))run(sb.from('teachers').update({active:on}).eq('id',id))}
+function retn(id){run(sb.rpc('mark_returned',{p_borrow_id:id}))}
+init();
+</script>
+</body>
+</html>
